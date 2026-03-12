@@ -1,0 +1,59 @@
+# Snowflake Data Modeling
+
+This directory contains the Snowflake SQL used to load Spark-cleaned parquet output and organize it into an analysis-friendly dimensional schema.
+
+## Purpose
+
+After cleaning and joining NYC 311 complaint data with PLUTO building attributes in Spark, we load the resulting parquet output into Snowflake for downstream analytics and Tableau visualization.
+
+## Tables
+
+### DIM_PROPERTY
+Stores building- and property-level attributes.
+
+Key fields:
+- `BBL_ID`
+- `BOROUGH`
+- `ZIP_CODE`
+- `BUILDING_CLASS`
+- `LAND_USE`
+- `YEAR_BUILT`
+- `NUM_FLOORS`
+- `BUILDING_AREA`
+- `OWNER_NAME`
+
+### DIM_COMPLAINT
+Stores complaint category metadata.
+
+Key fields:
+- `COMPLAINT_TYPE`
+- `DESCRIPTOR`
+
+### FACT_COMPLAINTS
+Stores complaint-level event records.
+
+Key fields:
+- `UNIQUE_KEY`
+- `BBL_ID`
+- `DATE_ID`
+- `COMPLAINT_TYPE`
+- `STATUS`
+- `LATITUDE`
+- `LONGITUDE`
+
+## Data Loading Logic
+
+The Spark pipeline writes cleaned joined parquet output to cloud storage. Snowflake reads from the parquet stage and:
+
+1. inserts distinct property records into `DIM_PROPERTY`
+2. inserts distinct complaint categories into `DIM_COMPLAINT`
+3. loads complaint event records into `FACT_COMPLAINTS`
+
+## Output Use
+
+These tables support downstream analysis and Tableau dashboards for:
+- borough-level complaint counts
+- complaint type distributions
+- temporal trends
+- building-age analysis
+- spatial complaint mapping
