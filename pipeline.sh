@@ -14,7 +14,7 @@ echo "Step 2: Run Spark cleaning pipeline on VM"
 bash spark/run_pipeline.sh
 
 echo ""
-echo "Step 3: Load data into Snowflake warehouse"
+echo "Step 3: Load data into Snowflake warehouse..."
 bash snowflake/run_pipeline.sh
 
 echo ""
