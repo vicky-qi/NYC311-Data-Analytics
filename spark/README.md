@@ -1,25 +1,61 @@
 # Spark Cleaning and Integration
 
-This PySpark script cleans NYC 311 complaint data and joins it with NYC PLUTO building data.
+This directory contains the PySpark job used to clean NYC 311 complaint data and join it with NYC PLUTO building data.
+
+## Execution Environment
+
+Spark was manually installed on a Google Cloud virtual machine (VM).  
+The Spark job was executed from the VM terminal using `spark-submit`.
+
+## Files
+
+- `spark-job.py` – main PySpark cleaning and integration script
+- `run_pipeline.sh` – script used to run the Spark pipeline
 
 ## Inputs
-- Raw NYC 311 complaint CSV
-- Raw NYC PLUTO CSV
 
-## Transformations
-- Select relevant complaint and building fields
-- Rename columns for analysis
-- Parse `created_date` and `closed_date` into timestamps
-- Keep complaint records from 2020 onward
-- Remove rows with missing `bbl`, `latitude`, or `longitude`
-- Standardize borough values and keep only the five NYC boroughs
-- Remove invalid complaint types such as `UNSPECIFIED` and test records
-- Deduplicate using `unique_key`
-- Join complaints with PLUTO building attributes on `bbl`
+The Spark job expects three arguments:
+
+1. path to raw NYC 311 complaint data
+2. path to raw PLUTO building data
+3. output path for cleaned parquet files
+
+In our project, the job was run using the following local VM paths:
+
+```text
+~/nyc-311-pipeline/data/311_Service_Requests_from_2020_to_Present_20260218.csv
+~/nyc-311-pipeline/data/pluto_25v4.csv
+~/nyc-311-pipeline/output/
+```
+
+## Main Transformations
+
+The Spark job performs the following steps:
+
+- loads raw NYC 311 complaint data
+- loads NYC PLUTO building data
+- selects relevant fields and renames columns
+- parses `created_date` and `closed_date` into timestamps
+- filters complaint records from 2020 onward
+- removes rows with missing BBL or missing coordinates
+- standardizes borough values and keeps only the five NYC boroughs
+- removes invalid complaint types such as `UNSPECIFIED` and test records
+- deduplicates complaint records using `unique_key`
+- joins complaint records with PLUTO building attributes on `BBL`
+- writes cleaned output as parquet files
 
 ## Output
-- A cleaned joined parquet dataset for downstream Snowflake loading
 
-## Example Run
+The cleaned joined parquet output is written to:
+
+```text
+~/nyc-311-pipeline/output/
+```
+
+## Run
+
+To run the Spark pipeline from the VM terminal:
+
 ```bash
-spark-submit spark/clean_311_pluto.py <input_311> <input_pluto> <output_dir>
+bash spark/run_pipeline.sh
+```
