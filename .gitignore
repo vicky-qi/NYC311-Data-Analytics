@@ -1,1 +1,34 @@
+# Data files
+*.csv
+*.parquet
+*.db
 
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Mac files
+.DS_Store
+
+# Logs
+*.log
+
+# Spark output directories
+output_cleaned/
+
+# Environment files
+.env
+
+# Large datasets
+data/
+datasets/
+
+# Tableau packaged workbooks (can be very large)
+*.twbx
+
+# System temp files
+*.tmp
