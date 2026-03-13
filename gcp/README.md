@@ -4,13 +4,11 @@ This directory documents how raw datasets are stored in Google Cloud Storage (GC
 
 ## Purpose
 
-Google Cloud Storage is used as the central storage layer for raw and intermediate datasets before they are processed by Spark and loaded into Snowflake.
+Google Cloud Storage is used as the cloud storage layer for raw and intermediate datasets before they are processed by Spark and loaded into Snowflake.
 
 Pipeline architecture:
 
 Raw Data → GCP Cloud Storage → Spark Cleaning → Snowflake Warehouse → Tableau Dashboard
-
----
 
 ## Storage Bucket
 
@@ -19,8 +17,6 @@ The project uses the following GCP bucket:
 ```
 gs://m405-project-data/
 ```
-
----
 
 ## Stored Files
 
@@ -40,41 +36,28 @@ gs://m405-project-data/
 
 **311_Service_Requests_from_2020.csv**
 
-NYC 311 complaint records containing:
-
-- complaint type
-- location
-- timestamps
-- complaint status
+NYC 311 complaint records containing complaint type, timestamps, location, and status.
 
 **pluto_25v4.csv**
 
-NYC PLUTO dataset containing building-level attributes:
-
-- BBL identifier
-- building class
-- land use
-- year built
-- number of floors
-- building area
+NYC PLUTO building data containing BBL, building class, land use, year built, and building area.
 
 **output_cleaned/**
 
-Contains the Spark-cleaned parquet outputs used for downstream analytics.
+Spark-cleaned parquet outputs used for downstream analytics and Snowflake loading.
 
 **final.db**
 
-Database file used during the Snowflake loading stage of the pipeline.
+Intermediate database file used during the Snowflake loading stage of the pipeline.
 
----
+## Uploading Data
 
-## Upload Example
-
-Example commands used to upload datasets to GCP:
+To upload the raw datasets into GCS, run:
 
 ```bash
-gsutil cp 311_Service_Requests_from_2020.csv gs://m405-project-data/
-gsutil cp pluto_25v4.csv gs://m405-project-data/
+bash gcp/upload_data.sh
 ```
 
-These files are then accessed by the Spark cleaning pipeline for processing.
+## Downstream Usage
+
+Once uploaded to GCS, the datasets are read by the Spark cleaning pipeline, which standardizes complaint records, joins them with building attributes, and writes cleaned parquet outputs for downstream Snowflake modeling.
