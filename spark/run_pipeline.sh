@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-INPUT_311=~/nyc-311-pipeline/data/311_Service_Requests_from_2020_to_Present_20260218.csv
-INPUT_PLUTO=~/nyc-311-pipeline/data/pluto_25v4.csv
-OUTPUT_DIR=~/nyc-311-pipeline/output/
+INPUT_311=~/team12/data/311_Service_Requests_from_2020_to_Present_20260218.csv
+INPUT_PLUTO=~/team12/data/pluto_25v4.csv
+OUTPUT_DIR=~/team12/output/
 
 echo "Running Spark cleaning pipeline..."
 
@@ -14,7 +14,7 @@ spark-submit \
   --conf "spark.sql.shuffle.partitions=4" \
   --conf "spark.sql.parquet.int96RebaseModeInWrite=LEGACY" \
   --conf "spark.sql.parquet.datetimeRebaseModeInWrite=LEGACY" \
-  ~/nyc-311-pipeline/spark/spark-job.py \
+  ~/team12/spark/spark-job.py \
   "$INPUT_311" \
   "$INPUT_PLUTO" \
   "$OUTPUT_DIR"
