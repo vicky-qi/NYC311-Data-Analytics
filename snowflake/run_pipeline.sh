@@ -1,9 +1,8 @@
 #!/bin/bash
 set -e
 
-echo "❄️ Running Snowflake data warehouse pipeline..."
+echo "❄️ Running Snowflake warehouse pipeline..."
 
-# Execute SQL script using SnowSQL
-snowsql -c my_pipeline -f create_star_schema.sql
+snowsql -c my_pipeline -f snowflake/create_star_schema.sql
 
-echo "✅ Snowflake tables created and data loaded successfully."
+echo "✅ Snowflake pipeline completed successfully."
