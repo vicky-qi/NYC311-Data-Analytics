@@ -3,7 +3,7 @@ set -e
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 
-echo "=== Step 1: Download raw data from GCP ==="
+echo "=== Step 1: Download raw data ==="
 bash "$PROJECT_ROOT/gcp/download_data.sh"
 
 echo "=== Step 2: Run Spark transformation ==="
