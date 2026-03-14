@@ -4,9 +4,8 @@ set -e
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROCESSED_DIR="$PROJECT_ROOT/data/processed"
 
-echo "Uploading processed data from $PROCESSED_DIR"
+echo "Uploading processed datasets to GCP..."
 
-# TODO: replace with actual upload commands
-# gsutil cp "$PROCESSED_DIR"/* gs://your-bucket/path/
+gsutil cp "$PROCESSED_DIR"/* gs://m405-project-data/output_cleaned/
 
-echo "Upload step finished."
+echo "Upload completed."
