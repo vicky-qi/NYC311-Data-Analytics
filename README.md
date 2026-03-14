@@ -133,7 +133,13 @@ Confirm you can see all the pipeline files before proceeding:
 ls
 ```
 
-You should see `setup_env.sh`, `pipeline.sh`, `spark/`, `snowflake/`, and `data/` listed. If you see `bash: setup_env.sh: No such file or directory` when running later steps, it means you forgot to `cd team12` first.
+You should see:
+
+```
+README.md  data  output  pipeline.sh  setup_env.sh  snowflake  spark
+```
+
+If you see `bash: setup_env.sh: No such file or directory` when running later steps, it means you forgot to `cd team12` first.
 
 Install dependencies (one-time only):
 
