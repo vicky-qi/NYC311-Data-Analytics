@@ -1,28 +1,21 @@
 #!/bin/bash
-set -e
+set -eu
 
-# Resolve project root directory
-PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SNOWFLAKE_DIR="$PROJECT_ROOT/snowflake"
 
-echo "===================================="
-echo "NYC 311 Data Pipeline"
-echo "===================================="
+echo "❄️ Running Snowflake pipeline..."
 
-echo ""
-echo "Step 1: Upload raw data to GCP storage"
-bash "$PROJECT_ROOT/gcp/upload_data.sh"
+echo "1) Creating schema objects..."
+snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/create_star_schema.sql"
 
-echo ""
-echo "Step 2: Run Spark cleaning pipeline"
-bash "$PROJECT_ROOT/spark/run_pipeline.sh"
+echo "2) Loading raw data..."
+snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/load_raw_data.sql"
 
-echo ""
-echo "Step 3: Load data into Snowflake warehouse"
-bash "$PROJECT_ROOT/snowflake/run_pipeline.sh"
+echo "3) Transforming raw data into dimensions/fact..."
+snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/transform_to_star.sql"
 
-echo ""
-echo "===================================="
-echo "Pipeline completed successfully!"
-echo "Cleaned data and warehouse tables are ready."
-echo "Open Tableau workbook to explore the dashboard."
-echo "===================================="
+echo "4) Validating outputs..."
+snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/validate_counts.sql"
+
+echo "✅ Snowflake pipeline completed successfully."
