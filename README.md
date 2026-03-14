@@ -36,7 +36,7 @@ We used Google Cloud Platform. You can spin up a suitable VM at [console.cloud.g
 To create the VM via the GCP console:
 1. Go to **Compute Engine → VM Instances → Create Instance**
 2. Machine type: `e2-standard-4`
-3. Boot disk: Ubuntu 22.04 LTS, 50 GB
+3. Boot disk: Ubuntu 22.04 LTS, 200 GB
 4. Allow HTTP/HTTPS traffic
 5. Click **Create**, then SSH into it from the console
 
