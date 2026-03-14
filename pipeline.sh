@@ -27,7 +27,7 @@ fi
 # --- 4. 运行 Step 1: Spark (使用相对路径) ---
 echo "Step 1: Running PySpark Data Cleaning..."
 # 确保这里指向你存放 run_pipeline.sh 的正确相对位
-bash ~/nyc-311-pipeline/spark/run_pipeline.sh
+bash $PROJECT_ROOT/spark/run_pipeline.sh
 # --- 5. 检查原子性 ---
 if [ $? -eq 0 ]; then
     echo "✅ Step 1 Success!"
