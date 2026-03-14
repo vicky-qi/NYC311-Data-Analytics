@@ -9,7 +9,7 @@ bash "$PROJECT_ROOT/gcp/download_data.sh"
 echo "=== Step 2: Run Spark transformation ==="
 python3 "$PROJECT_ROOT/spark/spark-job.py"
 
-echo "=== Step 3: Upload processed data to stage / storage ==="
+echo "=== Step 3: Upload processed data ==="
 bash "$PROJECT_ROOT/gcp/upload_data.sh"
 
 echo "=== Step 4: Create Snowflake schema ==="
