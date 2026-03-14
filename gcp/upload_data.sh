@@ -1,12 +1,12 @@
 #!/bin/bash
+set -e
 
-# Upload raw datasets to GCP bucket
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROCESSED_DIR="$PROJECT_ROOT/data/processed"
 
-BUCKET="gs://m405-project-data"
+echo "Uploading processed data from $PROCESSED_DIR"
 
-echo "Uploading datasets to $BUCKET"
+# TODO: replace with actual upload commands
+# gsutil cp "$PROCESSED_DIR"/* gs://your-bucket/path/
 
-gsutil cp 311_Service_Requests_from_2020.csv $BUCKET/
-gsutil cp pluto_25v4.csv $BUCKET/
-
-echo "Upload complete"
+echo "Upload step finished."
