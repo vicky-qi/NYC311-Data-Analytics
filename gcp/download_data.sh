@@ -6,10 +6,9 @@ RAW_DIR="$PROJECT_ROOT/data/raw"
 
 mkdir -p "$RAW_DIR"
 
-echo "Downloading raw datasets into $RAW_DIR"
+echo "Downloading raw datasets from GCP bucket..."
 
-# TODO: replace with actual download commands
-# curl -L "YOUR_311_URL" -o "$RAW_DIR/311.csv"
-# curl -L "YOUR_PLUTO_URL" -o "$RAW_DIR/pluto.csv"
+gsutil cp gs://m405-project-data/complaints_full.csv "$RAW_DIR/"
+gsutil cp gs://m405-project-data/pluto_25v4.csv "$RAW_DIR/"
 
-echo "Download step finished."
+echo "Download completed."
