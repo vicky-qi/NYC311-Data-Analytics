@@ -1,21 +1,18 @@
 #!/bin/bash
-set -eu
+set -e
 
-PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SNOWFLAKE_DIR="$PROJECT_ROOT/snowflake"
+PROJECT_ROOT=$(pwd)
 
-echo "❄️ Running Snowflake pipeline..."
+echo "Step 1: Download raw data from NYC Open Data..."
+bash gcp/download_data.sh
 
-echo "1) Creating schema objects..."
-snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/create_star_schema.sql"
+echo "Step 2: Run Spark data transformation..."
+bash spark/run_pipeline.sh
 
-echo "2) Loading raw data..."
-snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/load_raw_data.sql"
+echo "Step 3: Upload processed data to cloud storage..."
+bash gcp/upload_data.sh
 
-echo "3) Transforming raw data into dimensions/fact..."
-snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/transform_to_star.sql"
+echo "Step 4: Build Snowflake warehouse schema..."
+bash snowflake/run_pipeline.sh
 
-echo "4) Validating outputs..."
-snowsql -c my_pipeline -f "$SNOWFLAKE_DIR/validate_counts.sql"
-
-echo "✅ Snowflake pipeline completed successfully."
+echo "Pipeline completed successfully!"
