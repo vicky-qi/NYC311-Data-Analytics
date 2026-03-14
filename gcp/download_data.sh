@@ -1,12 +1,15 @@
 #!/bin/bash
 set -e
 
-echo "Downloading raw datasets from GCP bucket..."
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+RAW_DIR="$PROJECT_ROOT/data/raw"
 
-mkdir -p ~/team12/data
+mkdir -p "$RAW_DIR"
 
-gsutil cp gs://m405-project-data/311_Service_Requests_from_2020_to_Present_20260218.csv ~/team12/data/
-gsutil cp gs://m405-project-data/pluto_25v4.csv ~/team12/data/
+echo "Downloading raw datasets into $RAW_DIR"
 
-echo "Download complete."
-ls ~/team12/data
+# TODO: replace with actual download commands
+# curl -L "YOUR_311_URL" -o "$RAW_DIR/311.csv"
+# curl -L "YOUR_PLUTO_URL" -o "$RAW_DIR/pluto.csv"
+
+echo "Download step finished."
