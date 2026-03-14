@@ -2,10 +2,10 @@
 set -e
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PROCESSED_DIR="$PROJECT_ROOT/data/processed"
+OUTPUT_DIR="$PROJECT_ROOT/data/processed/joined_output"
 
-echo "Uploading processed datasets to GCP..."
+echo "Uploading processed parquet files to GCP..."
 
-gsutil cp "$PROCESSED_DIR"/* gs://m405-project-data/output_cleaned/
+gsutil -m cp "$OUTPUT_DIR"/*.parquet gs://m405-project-data/output_cleaned/
 
 echo "Upload completed."
