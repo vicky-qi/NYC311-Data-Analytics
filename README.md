@@ -1,5 +1,3 @@
-# 405-Final-project-
-
 # NYC 311 Urban Infrastructure Stress & Quality-of-Life Analytics
 # Team 12 — MSBA 405 Final Project
 
@@ -36,7 +34,7 @@ We used Google Cloud Platform. You can spin up a suitable VM at [console.cloud.g
 To create the VM via the GCP console:
 1. Go to **Compute Engine → VM Instances → Create Instance**
 2. Machine type: `e2-standard-4`
-3. Boot disk: Ubuntu 22.04 LTS, 200 GB
+3. Boot disk: Ubuntu 22.04 LTS, 50 GB
 4. Allow HTTP/HTTPS traffic
 5. Click **Create**, then SSH into it from the console
 
@@ -46,13 +44,7 @@ Once SSH'd into the VM, clone the repo and follow the steps below.
 
 ## Step 0: Prerequisites
 
-Before running the pipeline, install all required dependencies by running:
-
-```bash
-bash setup_env.sh
-```
-
-This installs Java (required by Spark), Apache Spark 3.4.1, and SnowSQL on a Linux machine. If you are on macOS or already have these installed, you can skip this step or install them manually:
+`setup_env.sh` (run in Step 3 after cloning) installs Java (required by Spark), Apache Spark 3.4.1, and SnowSQL on a Linux/Ubuntu machine. If you are on macOS or already have these installed, you can skip it or install manually:
 
 - Java: `brew install openjdk`
 - Spark 3.4.1: https://spark.apache.org/downloads.html
@@ -135,7 +127,21 @@ git clone https://github.com/Prof-Rosario-UCLA/team12.git
 cd team12
 ```
 
-Then run:
+Confirm you can see all the pipeline files before proceeding:
+
+```bash
+ls
+```
+
+You should see `setup_env.sh`, `pipeline.sh`, `spark/`, `snowflake/`, and `data/` listed. If you see `bash: setup_env.sh: No such file or directory` when running later steps, it means you forgot to `cd team12` first.
+
+Install dependencies (one-time only):
+
+```bash
+bash setup_env.sh
+```
+
+Then run the full pipeline:
 
 ```bash
 bash pipeline.sh
