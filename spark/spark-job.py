@@ -2,6 +2,10 @@ from pyspark.sql import SparkSession
 import pyspark.sql.functions as F
 import sys
 
+if len(sys.argv) != 4:
+    print("Usage: python spark-job.py <input_311> <input_pluto> <output_dir>")
+    sys.exit(1)
+
 input_311   = sys.argv[1]
 input_pluto = sys.argv[2]
 output_dir  = sys.argv[3]
