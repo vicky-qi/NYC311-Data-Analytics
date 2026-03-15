@@ -87,6 +87,7 @@ Before you begin, ensure you have:
 
 | Requirement | Notes |
 |-------------|--------|
+| **Github account** | Set up a Github account and generate a 
 | **Linux** | A Linux VM (e.g. GCP Ubuntu 22.04) or any Linux host with bash. |
 | **Snowflake account** | Free trial at [snowflake.com](https://www.snowflake.com). The pipeline will create warehouse/database/schema for you. |
 | **NYC Open Data account** | Free; needed to obtain an app token for the 311 API. |
@@ -106,7 +107,7 @@ Follow these steps in order. Steps 1–3 are one-time; step 4 is each time you r
    ```
 2. Clone the repo and go into the project directory:
    ```bash
-   git clone [<repo-url>](https://github.com/Prof-Rosario-UCLA/team12.git)
+   git clone https://github.com/Prof-Rosario-UCLA/team12.git
    cd team12
    ```
 3. Ensure the main pipeline and scripts are executable (if they are not already):
