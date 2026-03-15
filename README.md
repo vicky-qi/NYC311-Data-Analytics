@@ -99,13 +99,17 @@ Before you begin, ensure you have:
 Follow these steps in order. Steps 1–3 are one-time; step 4 is each time you run the pipeline.
 
 ### Step 1: Clone the repository and prepare scripts
-
-1. Clone the repo and go into the project directory:
+0. If Git is not installed, run:
+   ```
+   sudo apt update
+   sudo apt install git -y 
+   ```
+2. Clone the repo and go into the project directory:
    ```bash
-   git clone <repo-url>
+   git clone [<repo-url>](https://github.com/Prof-Rosario-UCLA/team12.git)
    cd team12
    ```
-2. Ensure the main pipeline and scripts are executable (if they are not already):
+3. Ensure the main pipeline and scripts are executable (if they are not already):
    ```bash
    chmod +x pipeline.sh
    chmod +x scripts/*.sh
