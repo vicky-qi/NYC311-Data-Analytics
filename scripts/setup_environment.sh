@@ -63,10 +63,18 @@ if ! command -v snowsql &>/dev/null; then
     wget -q "https://sfc-repo.snowflakecomputing.com/snowsql/bootstrap/1.2/linux_x86_64/${SNOWSQL_INSTALLER}"
   fi
   bash "$SNOWSQL_INSTALLER"
-  echo "SnowSQL installed. Ensure ~/bin (or install dir) is on PATH."
+  # SnowSQL installs to ~/bin; add to PATH for this session and future shells
+  mkdir -p "$HOME/bin"
+  export PATH="$HOME/bin:$PATH"
+  if ! grep -q 'HOME/bin' ~/.bashrc 2>/dev/null; then
+    echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+  fi
+  echo "SnowSQL installed at ~/bin/snowsql and added to PATH."
 else
   echo "SnowSQL already installed. Skipping."
 fi
+# Ensure ~/bin is on PATH in this session (e.g. if SnowSQL was installed in a previous run)
+export PATH="$HOME/bin:$PATH"
 
 # Python virtual environment (PEP 668: avoid system pip on modern Debian/Ubuntu)
 VENV_DIR="$PROJECT_ROOT/.venv"

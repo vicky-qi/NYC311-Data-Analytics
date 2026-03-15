@@ -5,6 +5,8 @@
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
+# So pipeline finds snowsql when run without sourcing .bashrc (e.g. SnowSQL in ~/bin)
+[ -x "$HOME/bin/snowsql" ] && export PATH="$HOME/bin:$PATH"
 RAW_DIR="${RAW_DIR:-$PROJECT_ROOT/data/raw}"
 PROCESSED_DIR="${PROCESSED_DIR:-$PROJECT_ROOT/data/processed}"
 JOINED_DIR="$PROJECT_ROOT/data/processed/joined.parquet"
