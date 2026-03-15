@@ -38,13 +38,42 @@ To create the VM via the GCP console:
 4. Allow HTTP/HTTPS traffic
 5. Click **Create**, then SSH into it from the console
 
-Once SSH'd into the VM, clone the repo and follow the steps below.
+Once SSH'd into the VM, follow the steps below.
 
 ---
 
-## Step 0: Prerequisites
+## Step 1: Clone the Repo
 
-`setup_env.sh` (run in Step 3 after cloning) installs Java (required by Spark), Apache Spark 3.4.1, and SnowSQL on a Linux/Ubuntu machine. If you are on macOS or already have these installed, you can skip it or install manually:
+```bash
+git clone https://github.com/Prof-Rosario-UCLA/team12.git
+cd team12
+```
+
+Confirm you can see all the pipeline files before proceeding:
+
+```bash
+ls
+```
+
+You should see:
+
+```
+README.md  data  output  pipeline.sh  setup_env.sh  snowflake  spark
+```
+
+> ⚠️ All subsequent commands must be run from inside the `team12/` directory. If you see `bash: setup_env.sh: No such file or directory`, it means you forgot to `cd team12` first.
+
+---
+
+## Step 2: Install Dependencies
+
+Run the setup script once to install Java, Apache Spark 3.4.1, and SnowSQL:
+
+```bash
+bash setup_env.sh
+```
+
+This works on Linux/Ubuntu. If you are on macOS or already have these installed, you can skip it or install manually:
 
 - Java: `brew install openjdk`
 - Spark 3.4.1: https://spark.apache.org/downloads.html
@@ -52,49 +81,49 @@ Once SSH'd into the VM, clone the repo and follow the steps below.
 
 ---
 
-## Step 1: Download the Data
+## Step 3: Download the Data
+
+Run these commands from inside the `team12/` directory so the files land directly in `./data/`.
 
 ### Dataset 1 — NYC 311 Service Requests (2020–Present)
 
 Source: [NYC Open Data — 311 Service Requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests/erm2-nwe9)
 
-Download the latest full dataset using the Socrata export API. This URL always returns the most current data, regardless of the date you download it:
+This URL always returns the most current data regardless of the date you download it:
 
 ```bash
 curl -o ./data/311_Service_Requests_from_2020_to_Present.csv \
   "https://data.cityofnewyork.us/api/views/erm2-nwe9/rows.csv?accessType=DOWNLOAD"
 ```
 
-> ⚠️ This file is approximately 14 GB. The download may take 20–40 minutes depending on your connection.
+> ⚠️ This file is approximately 14 GB. The download may take 20–40 minutes. Before downloading, confirm you have enough disk space with `df -h`.
 
 ### Dataset 2 — NYC PLUTO (Primary Land Use Tax Lot Output)
 
 Source: [NYC Department of City Planning — PLUTO](https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page)
-
-Download the latest CSV version:
 
 ```bash
 curl -L -o ./data/pluto_25v4.csv \
   "https://data.cityofnewyork.us/api/views/64uk-42ks/rows.csv?accessType=DOWNLOAD"
 ```
 
-After downloading, confirm both files are in the `./data/` directory:
+### Confirm both files are downloaded
 
+```bash
+ls -lh ./data/
 ```
-data/
-├── 311_Service_Requests_from_2020_to_Present.csv
-└── pluto_25v4.csv
-```
+
+You should see both CSV files listed with their sizes before proceeding.
 
 ---
 
-## Step 2: Set Up Snowflake
+## Step 4: Set Up Snowflake
 
 You will need your own Snowflake account. Sign up for a free 30-day trial at:
 
 **https://signup.snowflake.com/**
 
-Once logged in, run the following **one-time setup SQL** in a Snowflake worksheet before executing the pipeline. This creates the warehouse, database, schema, and internal stage used to receive Parquet files:
+Once logged in, run the following **one-time setup SQL** in a Snowflake worksheet. This creates the warehouse, database, schema, and internal stage used to receive Parquet files:
 
 ```sql
 USE ROLE ACCOUNTADMIN;
@@ -118,36 +147,7 @@ Your Snowflake **account identifier** looks like `xy12345.us-east-1` and can be 
 
 ---
 
-## Step 3: Run the Pipeline
-
-Clone this repo and navigate to the project root:
-
-```bash
-git clone https://github.com/Prof-Rosario-UCLA/team12.git
-cd team12
-```
-
-Confirm you can see all the pipeline files before proceeding:
-
-```bash
-ls
-```
-
-You should see:
-
-```
-README.md  data  output  pipeline.sh  setup_env.sh  snowflake  spark
-```
-
-If you see `bash: setup_env.sh: No such file or directory` when running later steps, it means you forgot to `cd team12` first.
-
-Install dependencies (one-time only):
-
-```bash
-bash setup_env.sh
-```
-
-Then run the full pipeline:
+## Step 5: Run the Pipeline
 
 ```bash
 bash pipeline.sh
@@ -163,8 +163,8 @@ Snowflake Password: <your password>
 
 ### What the pipeline does
 
-1. **Spark (Step 1):** Reads the 311 CSV and PLUTO CSV from `./data/`, cleans and filters both datasets, joins them on the shared `BBL` (tax lot identifier), and writes the result to `./output/` as Parquet files.
-2. **Snowflake (Step 2):** Uploads the Parquet files to the `GCP_PARQUET_STAGE` internal stage, then executes `snowflake/405_Final_Project.sql` which creates and populates three tables: `DIM_PROPERTY`, `DIM_COMPLAINT`, and `FACT_COMPLAINTS`.
+1. **Spark:** Reads the 311 CSV and PLUTO CSV from `./data/`, cleans and filters both datasets, joins them on the shared `BBL` (tax lot identifier), and writes the result to `./output/` as Parquet files.
+2. **Snowflake:** Uploads the Parquet files to the `GCP_PARQUET_STAGE` internal stage, then executes `snowflake/405_Final_Project.sql` which creates and populates three tables: `DIM_PROPERTY`, `DIM_COMPLAINT`, and `FACT_COMPLAINTS`.
 
 A successful run prints:
 
@@ -175,13 +175,11 @@ A successful run prints:
 
 ---
 
-## Step 4: View the Dashboard
+## Step 6: View the Dashboard
 
-The Tableau dashboard is published publicly and connects to the Snowflake views generated by this pipeline:
+The Tableau dashboard is published publicly:
 
 🔗 **[Team 12 Tableau Dashboard — NYC 311 Infrastructure Stress](#)**
-
-> Replace the `#` above with your published Tableau Public or Tableau Online link before submission.
 
 The dashboard enables exploration of:
 - Complaint hotspots by borough and neighborhood
