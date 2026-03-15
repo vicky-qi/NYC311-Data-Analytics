@@ -90,30 +90,37 @@ Run these commands from inside the `team12/` directory so the files land directl
 Source: [NYC Open Data — 311 Service Requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests/erm2-nwe9)
 
 This URL always returns the most current data regardless of the date you download it:
-
 ```bash
 curl -o ./data/311_Service_Requests_from_2020_to_Present.csv \
   "https://data.cityofnewyork.us/api/views/erm2-nwe9/rows.csv?accessType=DOWNLOAD"
 ```
 
-> ⚠️ This file is approximately 14 GB. The download may take 20–40 minutes. Before downloading, confirm you have enough disk space with `df -h`.
+> ⚠️ This file is approximately 12 GB. The download may take 20–40 minutes. Before downloading, confirm you have enough disk space with `df -h`.
 
 ### Dataset 2 — NYC PLUTO (Primary Land Use Tax Lot Output)
 
-Source: [NYC Department of City Planning — PLUTO](https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page)
+Source: [NYC Department of City Planning — PLUTO 25v4](https://nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change)
 
+Download the zip file, extract the CSV, and remove the zip and extra files:
 ```bash
-curl -L -o ./data/pluto_25v4.csv \
-  "https://data.cityofnewyork.us/api/views/64uk-42ks/rows.csv?accessType=DOWNLOAD"
+curl -L -o ./data/pluto.zip \
+  "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/pluto/nyc_pluto_25v4_csv.zip"
+
+unzip ./data/pluto.zip -d ./data/
+
+rm ./data/pluto.zip ./data/pluto_datadictionary.pdf ./data/pluto_readme.pdf
 ```
 
 ### Confirm both files are downloaded
-
 ```bash
 ls -lh ./data/
 ```
 
-You should see both CSV files listed with their sizes before proceeding.
+You should see:
+```
+-rw-rw-r-- 1  12G  311_Service_Requests_from_2020_to_Present.csv
+-rw-rw-rw- 1 368M  pluto_25v4.csv
+```
 
 ---
 
