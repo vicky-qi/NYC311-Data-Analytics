@@ -179,7 +179,7 @@ A successful run prints:
 
 The Tableau dashboard is published publicly:
 
-🔗 **[Team 12 Tableau Dashboard — NYC 311 Infrastructure Stress](#)**
+🔗 https://public.tableau.com/app/profile/jiaxin.wu3581/viz/405finalprojectfinaledition/Dashboard1?publish=yes
 
 The dashboard enables exploration of:
 - Complaint hotspots by borough and neighborhood
