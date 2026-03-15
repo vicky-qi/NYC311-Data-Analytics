@@ -90,6 +90,24 @@ Before you begin, ensure you have:
 
 ---
 
+## ⚠️ System Requirements
+
+The NYC 311 dataset is approximately 12 GB and requires significant compute to process with Spark. **We strongly recommend running this pipeline on a cloud VM rather than a local laptop.**
+
+We used Google Cloud Platform. You can spin up a suitable VM at [console.cloud.google.com](https://console.cloud.google.com). An `e2-standard-4` instance (4 vCPU, 16 GB RAM, 200 GB disk) running Ubuntu 22.04 LTS is sufficient and costs roughly $0.13/hour. Make sure to stop the instance when not in use.
+
+To create the VM via the GCP console:
+1. Go to **Compute Engine → VM Instances → Create Instance**
+2. Machine type: `e2-standard-4`
+3. Boot disk: Ubuntu 22.04 LTS, 200 GB
+4. Allow HTTP/HTTPS traffic
+5. Click **Create**, then SSH into it from the console
+
+Once SSH'd into the VM, follow the steps below.
+
+---
+
+
 ## Step-by-step setup and run
 
 Follow these steps in order. Steps 1–3 are one-time; step 4 is each time you run the pipeline.
