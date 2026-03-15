@@ -23,6 +23,9 @@ output_cleaned/
 # Environment files
 .env
 
+# Local config (do not commit secrets)
+config/*.local
+
 # Large datasets
 data/
 datasets/

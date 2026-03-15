@@ -1,5 +1,9 @@
 # GCP Data Storage
 
+**Note:** The main pipeline now uses `scripts/download_data.sh` (download from NYC URLs) and uploads processed Parquet from `pipeline.sh` when `GCS_BUCKET` is set. The scripts in this directory (`download_data.sh`, `upload_data.sh`) are kept for reference but are no longer used by `pipeline.sh`. Prefer `scripts/` and root `README.md`.
+
+---
+
 This directory documents how raw datasets are stored in Google Cloud Storage (GCS) for the NYC 311 analytics pipeline.
 
 ## Purpose

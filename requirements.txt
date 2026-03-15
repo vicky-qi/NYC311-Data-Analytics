@@ -1,0 +1,7 @@
+# NYC ETL Pipeline - Python dependencies
+# Install with: pip install -r requirements.txt
+
+pyspark>=3.4.0
+pandas>=1.5.0
+pyarrow>=12.0.0
+snowflake-connector-python>=3.0.0
