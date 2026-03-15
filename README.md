@@ -87,8 +87,8 @@ Before you begin, ensure you have:
 
 | Requirement | Notes |
 |-------------|--------|
-| **Github account** | Set up a Github account and generate a 
-| **Linux** | A Linux VM (e.g. GCP Ubuntu 22.04) or any Linux host with bash. |
+| **GitHub account and token** | A [GitHub](https://github.com) account and a [personal access token](https://github.com/settings/tokens) (or SSH key) for cloning the repository. Use the token as password when `git clone` prompts, or configure SSH. |
+| **Linux** | A Linux VM (e.g. [Create a Linux VM on GCP](https://cloud.google.com/compute/docs/quickstart-linux)) or any Linux host with bash. |
 | **Snowflake account** | Free trial at [snowflake.com](https://www.snowflake.com). The pipeline will create warehouse/database/schema for you. |
 | **NYC Open Data account** | Free; needed to obtain an app token for the 311 API. |
 | **GCP (optional)** | Only if you want to store raw/processed data in Google Cloud Storage; otherwise leave `GCS_BUCKET` unset. |
