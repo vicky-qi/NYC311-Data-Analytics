@@ -24,7 +24,23 @@ export PROCESSED_DIR
 
 export SPARK_HOME="${SPARK_HOME:-$HOME/spark-3.4.1-bin-hadoop3}"
 export PATH="$PATH:$SPARK_HOME/bin"
-export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/default-java}"
+# Resolve JAVA_HOME: use existing env, or detect from 'java', or first existing JVM dir
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
+  if java_home=$(readlink -f "$(command -v java 2>/dev/null)" 2>/dev/null); then
+    JAVA_HOME=$(dirname "$(dirname "$java_home")")
+  elif [ -x "/usr/lib/jvm/default-java/bin/java" ]; then
+    JAVA_HOME="/usr/lib/jvm/default-java"
+  else
+    for j in /usr/lib/jvm/java-*-openjdk* /usr/lib/jvm/java-*-amazon*; do
+      [ -x "$j/bin/java" ] && JAVA_HOME=$j && break
+    done
+  fi
+fi
+export JAVA_HOME
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
+  echo "JAVA_HOME not set or no java found. Install a JDK (e.g. openjdk-17-jdk) and run scripts/setup_environment.sh." >&2
+  exit 1
+fi
 # Use project venv for Spark driver/workers (so PySpark and deps are available)
 if [ -d "$PROJECT_ROOT/.venv" ]; then
   export PYSPARK_PYTHON="$PROJECT_ROOT/.venv/bin/python"
