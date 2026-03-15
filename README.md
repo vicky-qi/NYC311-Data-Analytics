@@ -27,9 +27,9 @@ team12/
 
 ## ⚠️ System Requirements
 
-The NYC 311 dataset is approximately 14 GB and requires significant compute to process with Spark. **We strongly recommend running this pipeline on a cloud VM rather than a local laptop.**
+The NYC 311 dataset is approximately 12 GB and requires significant compute to process with Spark. **We strongly recommend running this pipeline on a cloud VM rather than a local laptop.**
 
-We used Google Cloud Platform. You can spin up a suitable VM at [console.cloud.google.com](https://console.cloud.google.com). An `e2-standard-4` instance (4 vCPU, 16 GB RAM, 50 GB disk) running Ubuntu 22.04 LTS is sufficient and costs roughly $0.13/hour. Make sure to stop the instance when not in use.
+We used Google Cloud Platform. You can spin up a suitable VM at [console.cloud.google.com](https://console.cloud.google.com). An `e2-standard-4` instance (4 vCPU, 16 GB RAM, 200 GB disk) running Ubuntu 22.04 LTS is sufficient and costs roughly $0.13/hour. Make sure to stop the instance when not in use.
 
 To create the VM via the GCP console:
 1. Go to **Compute Engine → VM Instances → Create Instance**
@@ -100,6 +100,7 @@ Run these commands from inside the `team12/` directory so the files land directl
 Source: [NYC Open Data — 311 Service Requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests/erm2-nwe9)
 
 This URL always returns the most current data regardless of the date you download it:
+
 ```bash
 curl -o ./data/311_Service_Requests_from_2020_to_Present.csv \
   "https://data.cityofnewyork.us/api/views/erm2-nwe9/rows.csv?accessType=DOWNLOAD"
@@ -112,6 +113,7 @@ curl -o ./data/311_Service_Requests_from_2020_to_Present.csv \
 Source: [NYC Department of City Planning — PLUTO 25v4](https://nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change)
 
 Download the zip file, extract the CSV, and remove the zip and extra files:
+
 ```bash
 curl -L -o ./data/pluto.zip \
   "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/pluto/nyc_pluto_25v4_csv.zip"
@@ -122,11 +124,13 @@ rm ./data/pluto.zip ./data/pluto_datadictionary.pdf ./data/pluto_readme.pdf
 ```
 
 ### Confirm both files are downloaded
+
 ```bash
 ls -lh ./data/
 ```
 
 You should see:
+
 ```
 -rw-rw-r-- 1  12G  311_Service_Requests_from_2020_to_Present.csv
 -rw-rw-rw- 1 368M  pluto_25v4.csv
@@ -140,27 +144,47 @@ You will need your own Snowflake account. Sign up for a free 30-day trial at:
 
 **https://signup.snowflake.com/**
 
-Once logged in, run the following **one-time setup SQL** in a Snowflake worksheet. This creates the warehouse, database, schema, and internal stage used to receive Parquet files:
+Once logged in, open a new worksheet and run the following SQL **one block at a time** — highlight each block and click Run. Do not run all at once, as `USE DATABASE` and `USE SCHEMA` must take effect before the next command runs.
+
+> ⚠️ Use `SYSADMIN`, not `ACCOUNTADMIN`. New Snowflake trial accounts may not have ACCOUNTADMIN assigned. SYSADMIN has full privileges over any database you create yourself.
+
+**Block 1 — Create warehouse:**
 
 ```sql
-USE ROLE ACCOUNTADMIN;
+USE ROLE SYSADMIN;
 
 CREATE WAREHOUSE IF NOT EXISTS MSBA_PROJECT_WH
   WAREHOUSE_SIZE = 'X-SMALL'
   AUTO_SUSPEND = 60
   AUTO_RESUME = TRUE;
+```
 
-CREATE DATABASE IF NOT EXISTS NYC_311_DB;
+**Block 2 — Create database and schema:**
+
+```sql
+CREATE DATABASE NYC_311_DB;
 USE DATABASE NYC_311_DB;
 CREATE SCHEMA IF NOT EXISTS PUBLIC;
 USE SCHEMA PUBLIC;
+```
 
--- Internal stage to receive Parquet files uploaded by SnowSQL
+**Block 3 — Create internal stage:**
+
+```sql
 CREATE OR REPLACE STAGE GCP_PARQUET_STAGE
   FILE_FORMAT = (TYPE = PARQUET USE_LOGICAL_TYPE = TRUE);
 ```
 
-Your Snowflake **account identifier** looks like `xy12345.us-east-1` and can be found in your Snowflake URL: `https://xy12345.us-east-1.snowflakecomputing.com`.
+After running Block 3, confirm the top right of your Snowflake UI shows `NYC_311_DB` as the active database and `MSBA_PROJECT_WH` as the active warehouse.
+
+### Finding your Snowflake account identifier
+
+Your account identifier is derived from your Snowflake URL. For example:
+
+- URL: `https://app.snowflake.com/dtufqng/osb56416/`
+- Account identifier: `dtufqng-osb56416` (replace the `/` between the two parts with `-`)
+
+You will need this when `pipeline.sh` prompts you for credentials.
 
 ---
 
@@ -173,7 +197,7 @@ bash pipeline.sh
 The pipeline will prompt you for your Snowflake credentials interactively:
 
 ```
-Snowflake Account (e.g. xy12345.us-east-1): <your account>
+Snowflake Account (e.g. dtufqng-osb56416): <your account>
 Snowflake User: <your username>
 Snowflake Password: <your password>
 ```
@@ -183,11 +207,19 @@ Snowflake Password: <your password>
 1. **Spark:** Reads the 311 CSV and PLUTO CSV from `./data/`, cleans and filters both datasets, joins them on the shared `BBL` (tax lot identifier), and writes the result to `./output/` as Parquet files.
 2. **Snowflake:** Uploads the Parquet files to the `GCP_PARQUET_STAGE` internal stage, then executes `snowflake/405_Final_Project.sql` which creates and populates three tables: `DIM_PROPERTY`, `DIM_COMPLAINT`, and `FACT_COMPLAINTS`.
 
-A successful run prints:
+A successful run looks like:
 
 ```
+Done! Total rows written: 18,121,241
+Spark job completed successfully.
 ✅ Step 1 Success!
-######## Process complete.
+Step 2: Loading to Snowflake...
+...
+Table DIM_PROPERTY successfully created.
+Table DIM_COMPLAINT successfully created.
+Table FACT_COMPLAINTS successfully created.
+...
+Goodbye!
 ```
 
 ---
@@ -196,7 +228,7 @@ A successful run prints:
 
 The Tableau dashboard is published publicly:
 
-🔗 https://public.tableau.com/app/profile/jiaxin.wu3581/viz/405finalprojectfinaledition/Dashboard1?publish=yes
+🔗 **[Team 12 Tableau Dashboard — NYC 311 Infrastructure Stress](https://public.tableau.com/app/profile/jiaxin.wu3581/viz/405finalprojectfinaledition/Dashboard1?publish=yes)**
 
 The dashboard enables exploration of:
 - Complaint hotspots by borough and neighborhood
