@@ -79,6 +79,16 @@ This works on Linux/Ubuntu. If you are on macOS or already have these installed,
 - Spark 3.4.1: https://spark.apache.org/downloads.html
 - SnowSQL: https://docs.snowflake.com/en/user-guide/snowsql-install-config
 
+> ⚠️ After running `setup_env.sh`, reload your terminal session so SnowSQL is recognized:
+> ```bash
+> source ~/.profile
+> ```
+> Then verify it was installed correctly:
+> ```bash
+> which snowsql
+> ```
+> You should see `/home/<your-username>/bin/snowsql`. If you see `snowsql: command not found`, run `source ~/.profile` again before proceeding.
+
 ---
 
 ## Step 3: Download the Data
