@@ -11,7 +11,11 @@ echo "===== Setting up environment for NYC ETL pipeline ====="
 # System packages
 echo "Installing system packages..."
 sudo apt-get update -qq
-sudo apt-get install -y openjdk-11-jdk python3-pip unzip curl wget
+sudo apt-get install -y python3-pip python3-venv unzip curl wget
+# JDK: try 11, then 17, then default (OpenJDK 11 not in repos on some Ubuntu versions)
+if ! sudo apt-get install -y openjdk-11-jdk 2>/dev/null; then
+  sudo apt-get install -y openjdk-17-jdk 2>/dev/null || sudo apt-get install -y default-jdk
+fi
 
 # Google Cloud SDK (idempotent)
 if ! command -v gsutil &>/dev/null; then
@@ -64,10 +68,15 @@ else
   echo "SnowSQL already installed. Skipping."
 fi
 
-# Python dependencies from project requirements.txt
-echo "Installing Python dependencies from requirements.txt..."
-pip3 install --user -r "$PROJECT_ROOT/requirements.txt" || pip3 install -r "$PROJECT_ROOT/requirements.txt"
+# Python virtual environment (PEP 668: avoid system pip on modern Debian/Ubuntu)
+VENV_DIR="$PROJECT_ROOT/.venv"
+if [ ! -d "$VENV_DIR" ]; then
+  echo "Creating Python venv at $VENV_DIR..."
+  python3 -m venv "$VENV_DIR"
+fi
+echo "Installing Python dependencies from requirements.txt into venv..."
+"$VENV_DIR/bin/pip" install -r "$PROJECT_ROOT/requirements.txt"
 
 echo "===== Environment setup complete ====="
 echo "Next: run scripts/setup_credentials.sh to configure GCP and Snowflake (env vars or config)."
-echo "Then: ./pipeline.sh to run the full pipeline."
+echo "Then: ./pipeline.sh to run the full pipeline (it will use .venv automatically)."

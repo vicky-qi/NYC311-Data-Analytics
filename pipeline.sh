@@ -23,6 +23,11 @@ export PROCESSED_DIR
 export SPARK_HOME="${SPARK_HOME:-$HOME/spark-3.4.1-bin-hadoop3}"
 export PATH="$PATH:$SPARK_HOME/bin"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/default-java}"
+# Use project venv for Spark driver/workers (so PySpark and deps are available)
+if [ -d "$PROJECT_ROOT/.venv" ]; then
+  export PYSPARK_PYTHON="$PROJECT_ROOT/.venv/bin/python"
+  export PYSPARK_DRIVER_PYTHON="$PROJECT_ROOT/.venv/bin/python"
+fi
 
 SNOWSQL_ACCOUNT="${SNOWSQL_ACCOUNT:-}"
 SNOWSQL_USER="${SNOWSQL_USER:-}"
@@ -99,7 +104,10 @@ else
   echo "GCS_BUCKET not set. Skipping GCP upload."
 fi
 
-echo "=== Step 5: Snowflake stage and load ==="
+echo "=== Step 5: Snowflake schema (create warehouse/database/schema first) ==="
+snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/create_schema.sql"
+
+echo "=== Step 6: Snowflake stage and PUT local Parquet ==="
 TMP_STAGE_SQL=$(mktemp /tmp/team12_stage_XXXX.sql)
 cat > "$TMP_STAGE_SQL" <<EOF
 USE ROLE $SNOWSQL_ROLE;
@@ -116,8 +124,7 @@ EOF
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -f "$TMP_STAGE_SQL"
 rm -f "$TMP_STAGE_SQL"
 
-echo "=== Step 6: Snowflake schema, tables, and load ==="
-snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/create_schema.sql"
+echo "=== Step 7: Snowflake tables and load ==="
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/create_tables.sql"
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/load_data.sql"
 

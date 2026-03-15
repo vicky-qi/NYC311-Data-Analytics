@@ -3,10 +3,11 @@
 *.parquet
 *.db
 
-# Python cache
+# Python cache and venv
 __pycache__/
 *.pyc
 *.pyo
+.venv/
 
 # Jupyter
 .ipynb_checkpoints/
