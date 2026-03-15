@@ -17,16 +17,6 @@ if ! sudo apt-get install -y openjdk-11-jdk 2>/dev/null; then
   sudo apt-get install -y openjdk-17-jdk 2>/dev/null || sudo apt-get install -y default-jdk
 fi
 
-# Google Cloud SDK (idempotent)
-if ! command -v gsutil &>/dev/null; then
-  echo "Installing Google Cloud SDK..."
-  sudo apt-get install -y google-cloud-sdk 2>/dev/null || {
-    echo "Install google-cloud-sdk manually if GCP upload is needed: https://cloud.google.com/sdk/docs/install"
-  }
-else
-  echo "gsutil already installed. Skipping."
-fi
-
 # Spark (idempotent)
 SPARK_VERSION="3.4.1"
 SPARK_DIR="$HOME/spark-${SPARK_VERSION}-bin-hadoop3"
@@ -86,5 +76,5 @@ echo "Installing Python dependencies from requirements.txt into venv..."
 "$VENV_DIR/bin/pip" install -r "$PROJECT_ROOT/requirements.txt"
 
 echo "===== Environment setup complete ====="
-echo "Next: run scripts/setup_credentials.sh to configure GCP and Snowflake (env vars or config)."
+echo "Next: run scripts/setup_credentials.sh to configure Snowflake (env vars or config)."
 echo "Then: ./pipeline.sh to run the full pipeline (it will use .venv automatically)."

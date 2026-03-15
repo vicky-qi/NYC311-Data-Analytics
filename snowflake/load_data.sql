@@ -1,5 +1,5 @@
 -- Load data from Parquet stage into analytical tables.
--- Run after create_tables.sql. Expects stage GCP_PARQUET_STAGE to be created
+-- Run after create_tables.sql. Expects stage PARQUET_STAGE to be created
 -- and populated (e.g. via PUT from pipeline.sh) with joined.parquet data.
 
 USE ROLE ACCOUNTADMIN;
@@ -21,14 +21,14 @@ SELECT DISTINCT
     $1:num_floors::REAL,
     $1:building_area::NUMBER,
     $1:owner_name::TEXT
-FROM @NYC_311_DB.URBAN_ANALYTICS.GCP_PARQUET_STAGE
+FROM @NYC_311_DB.URBAN_ANALYTICS.PARQUET_STAGE
 WHERE $1:bbl IS NOT NULL;
 
 INSERT INTO DIM_COMPLAINT
 SELECT DISTINCT
     $1:complaint_type::TEXT,
     $1:descriptor::TEXT
-FROM @NYC_311_DB.URBAN_ANALYTICS.GCP_PARQUET_STAGE
+FROM @NYC_311_DB.URBAN_ANALYTICS.PARQUET_STAGE
 WHERE $1:complaint_type IS NOT NULL;
 
 COPY INTO FACT_COMPLAINTS
@@ -41,5 +41,5 @@ FROM (
     $1:status::TEXT,
     $1:latitude::REAL,
     $1:longitude::REAL
-  FROM @NYC_311_DB.URBAN_ANALYTICS.GCP_PARQUET_STAGE
+  FROM @NYC_311_DB.URBAN_ANALYTICS.PARQUET_STAGE
 );

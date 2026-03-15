@@ -1,7 +1,7 @@
 #!/bin/bash
 # End-to-end NYC ETL pipeline: credentials check -> download -> Spark -> Snowflake.
 # Run scripts/setup_environment.sh and scripts/setup_credentials.sh once before first run.
-# Requires: SNOWSQL_ACCOUNT, SNOWSQL_USER, SNOWSQL_PWD (and optionally SNOWSQL_ROLE, GCS_BUCKET).
+# Requires: SNOWSQL_ACCOUNT, SNOWSQL_USER, SNOWSQL_PWD (and optionally SNOWSQL_ROLE).
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -107,25 +107,10 @@ spark-submit \
   "$PROCESSED_DIR/complaints_clean.parquet" \
   "$JOINED_DIR"
 
-echo "=== Step 4: Upload processed Parquet to GCP (optional) ==="
-if [ -n "${GCS_BUCKET:-}" ]; then
-  GCS_PREFIX="${GCS_PROCESSED_PREFIX:-processed}"
-  if command -v gsutil &>/dev/null; then
-    gsutil -m cp "$PROCESSED_DIR/pluto_clean.parquet"/*.parquet "gs://${GCS_BUCKET}/${GCS_PREFIX}/pluto_clean/" 2>/dev/null || true
-    gsutil -m cp "$PROCESSED_DIR/complaints_clean.parquet"/*.parquet "gs://${GCS_BUCKET}/${GCS_PREFIX}/complaints_clean/" 2>/dev/null || true
-    gsutil -m cp "$JOINED_DIR"/*.parquet "gs://${GCS_BUCKET}/${GCS_PREFIX}/joined/" 2>/dev/null || true
-    echo "GCP upload done."
-  else
-    echo "GCS_BUCKET set but gsutil not found. Skipping GCP upload."
-  fi
-else
-  echo "GCS_BUCKET not set. Skipping GCP upload."
-fi
-
-echo "=== Step 5: Snowflake schema (create warehouse/database/schema first) ==="
+echo "=== Step 4: Snowflake schema (create warehouse/database/schema first) ==="
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/create_schema.sql"
 
-echo "=== Step 6: Snowflake stage and PUT local Parquet ==="
+echo "=== Step 5: Snowflake stage and PUT local Parquet ==="
 TMP_STAGE_SQL=$(mktemp /tmp/team12_stage_XXXX.sql)
 cat > "$TMP_STAGE_SQL" <<EOF
 USE ROLE $SNOWSQL_ROLE;
@@ -133,16 +118,16 @@ USE WAREHOUSE MSBA_PROJECT_WH;
 USE DATABASE NYC_311_DB;
 USE SCHEMA NYC_311_DB.URBAN_ANALYTICS;
 
-CREATE OR REPLACE STAGE GCP_PARQUET_STAGE
+CREATE OR REPLACE STAGE PARQUET_STAGE
 FILE_FORMAT = (TYPE = PARQUET);
 
-PUT file://$JOINED_DIR/*.parquet @GCP_PARQUET_STAGE AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
+PUT file://$JOINED_DIR/*.parquet @PARQUET_STAGE AUTO_COMPRESS=FALSE OVERWRITE=TRUE;
 EOF
 
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -f "$TMP_STAGE_SQL"
 rm -f "$TMP_STAGE_SQL"
 
-echo "=== Step 7: Snowflake tables and load ==="
+echo "=== Step 6: Snowflake tables and load ==="
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/create_tables.sql"
 snowsql -a "$SNOWSQL_ACCOUNT" -u "$SNOWSQL_USER" -o exit_on_error=true -r "$SNOWSQL_ROLE" -f "$PROJECT_ROOT/snowflake/load_data.sql"
 

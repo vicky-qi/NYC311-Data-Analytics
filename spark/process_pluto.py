@@ -1,6 +1,6 @@
 """
 Process NYC PLUTO building data: normalize types, drop invalid rows, select columns.
-Output: pluto_clean.parquet (and optionally to GCP if GCS_BUCKET set).
+Output: pluto_clean.parquet.
 """
 import os
 import sys
@@ -48,14 +48,6 @@ def main():
     pluto.write.mode("overwrite").parquet(output_path)
     count = pluto.count()
     print(f"Done. Rows written: {count:,}")
-
-    # Optional: write to GCP
-    gcs_bucket = os.environ.get("GCS_BUCKET")
-    gcs_prefix = os.environ.get("GCS_PROCESSED_PREFIX", "processed")
-    if gcs_bucket:
-        gcs_path = f"gs://{gcs_bucket}/{gcs_prefix}/pluto_clean.parquet"
-        print(f"Writing to GCP {gcs_path}...")
-        pluto.write.mode("overwrite").parquet(gcs_path)
 
     spark.stop()
 

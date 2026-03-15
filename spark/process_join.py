@@ -33,14 +33,6 @@ def main():
     count = joined.count()
     print(f"Done. Rows written: {count:,}")
 
-    # Optional: write to GCP
-    gcs_bucket = os.environ.get("GCS_BUCKET")
-    gcs_prefix = os.environ.get("GCS_PROCESSED_PREFIX", "processed")
-    if gcs_bucket:
-        gcs_path = f"gs://{gcs_bucket}/{gcs_prefix}/joined.parquet"
-        print(f"Writing to GCP {gcs_path}...")
-        joined.write.mode("overwrite").parquet(gcs_path)
-
     spark.stop()
 
 if __name__ == "__main__":

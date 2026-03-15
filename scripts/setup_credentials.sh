@@ -1,5 +1,5 @@
 #!/bin/bash
-# Configure and validate credentials for GCP and Snowflake.
+# Configure and validate credentials for Snowflake.
 # Reads from environment variables or config; never hardcodes secrets.
 # Usage: export required env vars (see below) then run this script.
 set -euo pipefail
@@ -16,21 +16,6 @@ if [ -f "$PROJECT_ROOT/.env" ]; then
 fi
 
 FAILED=0
-
-# --- GCP ---
-echo "Checking GCP credentials..."
-if [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] && [ -f "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
-  echo "  GCP: Using service account key file (GOOGLE_APPLICATION_CREDENTIALS)."
-elif command -v gcloud &>/dev/null && gcloud auth list --filter=status:ACTIVE --format="value(account)" 2>/dev/null | grep -q .; then
-  echo "  GCP: Using gcloud application-default or user credentials."
-  if [ -n "${GCP_PROJECT_ID:-}" ]; then
-    gcloud config set project "$GCP_PROJECT_ID" 2>/dev/null || true
-    echo "  GCP: Project set to \$GCP_PROJECT_ID."
-  fi
-else
-  echo "  GCP: Not configured. Set GOOGLE_APPLICATION_CREDENTIALS or run 'gcloud auth login' (and optionally GCP_PROJECT_ID)."
-  echo "  GCP is optional if you do not upload raw/processed data to a bucket."
-fi
 
 # --- Snowflake ---
 echo "Checking Snowflake credentials..."

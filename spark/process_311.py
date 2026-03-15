@@ -1,6 +1,6 @@
 """
 Process NYC 311 complaints: parse dates, filter valid rows, normalize, dedupe.
-Output: complaints_clean.parquet (and optionally to GCP if GCS_BUCKET set).
+Output: complaints_clean.parquet.
 """
 import os
 import sys
@@ -109,14 +109,6 @@ def main():
     requests.write.mode("overwrite").parquet(output_path)
     count = requests.count()
     print(f"Done. Rows written: {count:,}")
-
-    # Optional: write to GCP
-    gcs_bucket = os.environ.get("GCS_BUCKET")
-    gcs_prefix = os.environ.get("GCS_PROCESSED_PREFIX", "processed")
-    if gcs_bucket:
-        gcs_path = f"gs://{gcs_bucket}/{gcs_prefix}/complaints_clean.parquet"
-        print(f"Writing to GCP {gcs_path}...")
-        requests.write.mode("overwrite").parquet(gcs_path)
 
     spark.stop()
 

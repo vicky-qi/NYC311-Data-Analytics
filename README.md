@@ -1,11 +1,11 @@
 # NYC ETL Pipeline
 
-Reproducible end-to-end ETL pipeline for NYC open data: **PLUTO** (building/tax lot) and **311 complaints**. Raw data is downloaded from official URLs, cleaned and joined with Apache Spark, and loaded into Snowflake for analytics. Designed to run on a single GCP VM (or any Linux host) using bash orchestration.
+Reproducible end-to-end ETL pipeline for NYC open data: **PLUTO** (building/tax lot) and **311 complaints**. Raw data is downloaded from official URLs, cleaned and joined with Apache Spark, and loaded into Snowflake for analytics. Designed to run on a single Linux host (e.g. a VM) using bash orchestration.
 
 ## Project overview
 
-- **Ingestion**: Download PLUTO (ZIP) and NYC 311 (CSV) from NYC open data; optionally upload raw files to GCP.
-- **Processing**: PySpark cleans and normalizes each dataset, then joins complaints to properties on BBL; outputs are Parquet (local and optionally GCP).
+- **Ingestion**: Download PLUTO (ZIP) and NYC 311 (CSV) from NYC open data into `data/raw/`.
+- **Processing**: PySpark cleans and normalizes each dataset, then joins complaints to properties on BBL; outputs are Parquet under `data/processed/`.
 - **Load**: Snowflake warehouse/database/schema and tables are created; Parquet is staged and loaded into a star schema (DIM_PROPERTY, DIM_COMPLAINT, FACT_COMPLAINTS).
 
 ## Architecture
@@ -19,7 +19,6 @@ flowchart LR
     A --> C
     B --> C
     C --> D[data/raw]
-    C --> E[GCP raw optional]
   end
 
   subgraph spark [Spark]
@@ -36,12 +35,10 @@ flowchart LR
     H --> L[data/processed]
     I --> L
     K --> L
-    L --> M[GCP Parquet optional]
   end
 
   subgraph snowflake [Snowflake]
-    M --> N[Stage]
-    L --> N
+    L --> N[Stage]
     N --> O[create_schema.sql]
     O --> P[create_tables.sql]
     P --> Q[load_data.sql]
@@ -55,10 +52,9 @@ flowchart LR
 project-root
 ├── scripts
 │   ├── setup_environment.sh   # Install Java, Python, Spark, SnowSQL, deps
-│   ├── setup_credentials.sh   # Validate GCP + Snowflake (env or config)
-│   ├── download_data.sh       # Download PLUTO + 311 from NYC URLs; optional GCP upload
-│   ├── upload_processed_to_gcp.sh  # Optional: upload processed Parquet to GCS when GCS_BUCKET set
-│   └── run_snowflake_only.sh       # Run only Snowflake (schema, stage, tables, load); needs joined.parquet
+│   ├── setup_credentials.sh   # Validate Snowflake (env or config)
+│   ├── download_data.sh       # Download PLUTO + 311 from NYC URLs
+│   └── run_snowflake_only.sh  # Run only Snowflake (schema, stage, tables, load); needs joined.parquet
 ├── spark
 │   ├── process_pluto.py      # Clean PLUTO -> pluto_clean.parquet
 │   ├── process_311.py        # Clean 311 -> complaints_clean.parquet
@@ -88,10 +84,9 @@ Before you begin, ensure you have:
 | Requirement | Notes |
 |-------------|--------|
 | **GitHub account and token** | A [GitHub](https://github.com) account and a [personal access token](https://github.com/settings/tokens) (or SSH key) for cloning the repository. Use the token as password when `git clone` prompts, or configure SSH. |
-| **Linux** | A Linux VM (e.g. [Create a Linux VM on GCP](https://cloud.google.com/compute/docs/quickstart-linux)) or any Linux host with bash. |
+| **Linux** | A Linux VM or any Linux host with bash (e.g. Ubuntu). |
 | **Snowflake account** | Free trial at [snowflake.com](https://www.snowflake.com). The pipeline will create warehouse/database/schema for you. |
 | **NYC Open Data account** | Free; needed to obtain an app token for the 311 API. |
-| **GCP (optional)** | Only if you want to store raw/processed data in Google Cloud Storage; otherwise leave `GCS_BUCKET` unset. |
 
 ---
 
@@ -167,14 +162,6 @@ Move around the file using arrow keys and type in the secrets. CTRL + X to exit.
 - `SNOWSQL_ROLE` – default: `ACCOUNTADMIN`
 - `SNOWSQL_WAREHOUSE`, `SNOWSQL_DATABASE`, `SNOWSQL_SCHEMA` – used if you override defaults
 
-**Optional GCP variables** (only if you want to upload raw/processed data to GCS):
-
-- `GCP_PROJECT_ID` – your GCP project ID  
-- `GCS_BUCKET` – bucket name (e.g. `my-nyc-etl-bucket`)  
-- `GCS_RAW_PREFIX`, `GCS_PROCESSED_PREFIX` – default to `raw` and `processed`
-
-If using GCP, authenticate with `gcloud auth login` (or set `GOOGLE_APPLICATION_CREDENTIALS` for a service account).
-
 **3c. Validate credentials**
 
 From the project root:
@@ -200,10 +187,9 @@ The pipeline does the following in order:
 | 1 | Validate credentials | Runs `setup_credentials.sh` again; exits if Snowflake or required env vars are missing. |
 | 2 | Download raw data | Downloads PLUTO (ZIP → CSV) and 311 (CSV) into `data/raw/`. Skips if files exist; use `FORCE=1 ./pipeline.sh` to re-download. |
 | 3 | Spark processing | Runs `process_pluto.py` → `process_311.py` → `process_join.py`; writes Parquet under `data/processed/`. |
-| 4 | GCP upload (optional) | If `GCS_BUCKET` is set, uploads processed Parquet to GCS; otherwise skipped. |
-| 5 | Snowflake schema | Creates warehouse `MSBA_PROJECT_WH`, database `NYC_311_DB`, schema `URBAN_ANALYTICS` (if not exists). |
-| 6 | Snowflake stage & PUT | Creates stage and uploads `data/processed/joined.parquet/*.parquet` into it. |
-| 7 | Snowflake tables & load | Creates `DIM_PROPERTY`, `DIM_COMPLAINT`, `FACT_COMPLAINTS` and loads data from the stage. |
+| 4 | Snowflake schema | Creates warehouse `MSBA_PROJECT_WH`, database `NYC_311_DB`, schema `URBAN_ANALYTICS` (if not exists). |
+| 5 | Snowflake stage & PUT | Creates stage and uploads `data/processed/joined.parquet/*.parquet` into it. |
+| 6 | Snowflake tables & load | Creates `DIM_PROPERTY`, `DIM_COMPLAINT`, `FACT_COMPLAINTS` and loads data from the stage. |
 
 When it finishes, you should see: `=== Pipeline completed successfully ===`.
 

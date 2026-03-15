@@ -1,6 +1,5 @@
 #!/bin/bash
 # Download NYC PLUTO and 311 datasets from official URLs.
-# Optionally upload raw files to GCP if GCS_BUCKET is set.
 # Idempotent: skips download if raw files already exist (use FORCE=1 to re-download).
 set -euo pipefail
 
@@ -77,17 +76,6 @@ if [ "$FORCE" = "1" ] || [ ! -f "$FILE_311" ]; then
   echo "311 download complete: $FILE_311"
 else
   echo "311 file already exists at $FILE_311. Skipping (set FORCE=1 to re-download)."
-fi
-
-# --- Optional: upload raw to GCP ---
-if [ -n "${GCS_BUCKET:-}" ]; then
-  GCS_RAW_PREFIX="${GCS_RAW_PREFIX:-raw}"
-  echo "Uploading raw data to gs://${GCS_BUCKET}/${GCS_RAW_PREFIX}/..."
-  gsutil -m cp "$PLUTO_CSV" "gs://${GCS_BUCKET}/${GCS_RAW_PREFIX}/pluto_25v4.csv" 2>/dev/null || true
-  gsutil -m cp "$FILE_311" "gs://${GCS_BUCKET}/${GCS_RAW_PREFIX}/311_complaints.csv" 2>/dev/null || true
-  echo "Raw upload done (if gsutil succeeded)."
-else
-  echo "GCS_BUCKET not set. Skipping raw upload to GCP."
 fi
 
 echo "Download step complete."
