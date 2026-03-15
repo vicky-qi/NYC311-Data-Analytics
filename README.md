@@ -147,7 +147,13 @@ Do **not** commit secrets. Use a local `.env` file in the project root (`.env` i
 cp .env.sample .env
 ```
 
-**3b. Edit `.env` and set these required variables:**
+**3b. Edit `.env` and set these required variables:
+
+```bash
+nano .env
+```
+
+Move around the file using arrow keys and type in the secrets. CTRL + X to exit.
 
 | Variable | Where to get it | Example |
 |----------|-----------------|--------|
